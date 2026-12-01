@@ -11,6 +11,9 @@ import { db } from "../config/firebase.config.js";
 
 const COLLECTION_NAME = "products";
 
+const notFound = () =>
+    Object.assign(new Error("Producto no encontrado"), { status: 404 });
+
 export const findAll = async () => {
     try {
         const productsCollection = collection(db, COLLECTION_NAME);
@@ -36,7 +39,7 @@ export const findById = async (id) => {
         const productSnapshot = await getDoc(productDoc);
 
         if (!productSnapshot.exists()) {
-            throw new Error("Producto no encontrado");
+            throw notFound();
         }
 
         return {
@@ -74,7 +77,7 @@ export const update = async (id, productData) => {
         const productSnapshot = await getDoc(productDoc);
 
         if (!productSnapshot.exists()) {
-            throw new Error("Producto no encontrado");
+            throw notFound();
         }
 
         const updatedData = {
@@ -99,7 +102,7 @@ export const remove = async (id) => {
         const productSnapshot = await getDoc(productDoc);
 
         if (!productSnapshot.exists()) {
-            throw new Error("Producto no encontrado");
+            throw notFound();
         }
 
         await deleteDoc(productDoc);

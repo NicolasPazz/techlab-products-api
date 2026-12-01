@@ -39,6 +39,14 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+    const status = err.status || err.statusCode;
+    if (status >= 400 && status < 500) {
+        return res.status(status).json({
+            success: false,
+            error: err.message,
+        });
+    }
+
     console.error("Error:", err);
     res.status(500).json({
         success: false,
