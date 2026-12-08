@@ -1,5 +1,10 @@
 import * as productsService from "../services/products.service.js";
 
+const isValidPrice = (precio) =>
+    (typeof precio === "number" || typeof precio === "string") &&
+    Number.isFinite(Number(precio)) &&
+    Number(precio) >= 0;
+
 export const getAllProducts = async (req, res, next) => {
     try {
         const products = await productsService.findAll();
@@ -44,6 +49,13 @@ export const createProduct = async (req, res, next) => {
             });
         }
 
+        if (!isValidPrice(precio)) {
+            return res.status(400).json({
+                success: false,
+                error: "El precio debe ser un número mayor o igual a 0",
+            });
+        }
+
         const newProduct = await productsService.create({ nombre, precio });
 
         res.status(201).json({
@@ -71,6 +83,13 @@ export const updateProduct = async (req, res, next) => {
             return res.status(400).json({
                 success: false,
                 error: "Nombre y precio son requeridos",
+            });
+        }
+
+        if (!isValidPrice(precio)) {
+            return res.status(400).json({
+                success: false,
+                error: "El precio debe ser un número mayor o igual a 0",
             });
         }
 
